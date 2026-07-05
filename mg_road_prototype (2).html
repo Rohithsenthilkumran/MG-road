@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MG Road Shop Guide — Working Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16241d;
+    --forest: #0f3d2e;
+    --forest-light: #1a5940;
+    --paper: #faf6ee;
+    --paper-dim: #f1ead9;
+    --gold: #c08a2e;
+    --gold-soft: #f3e6c6;
+    --rust: #b5482f;
+    --rust-soft: #fbe7e1;
+    --line: #ded3ba;
+    --muted: #746b5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(15,61,46,0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    padding: 36px 20px 80px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid var(--forest);
+    padding-bottom: 18px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--forest);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    margin-top: 4px;
+  }
+  .tagline { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 360px; }
+  .status-block {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .pulse-row { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--forest-light);
+    box-shadow: 0 0 0 0 rgba(26,89,64,0.5);
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(26,89,64,0.45); }
+    70% { box-shadow: 0 0 0 8px rgba(26,89,64,0); }
+    100% { box-shadow: 0 0 0 0 rgba(26,89,64,0); }
+  }
+
+  /* Rest banner */
+  .rest-banner {
+    margin-top: 20px;
+    background: var(--forest);
+    color: var(--paper);
+    border-radius: 4px;
+    padding: 13px 18px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.01em;
+  }
+  .rest-banner b { color: var(--gold-soft); font-weight: 600; }
+
+  /* Controls */
+  .controls { margin-top: 26px; }
+  .search-box {
+    width: 100%;
+    border: 2px solid var(--forest);
+    background: var(--paper);
+    border-radius: 4px;
+    padding: 13px 16px;
+    font-size: 14.5px;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-box::placeholder { color: var(--muted); }
+  .search-box:focus { box-shadow: 3px 3px 0 var(--gold-soft); }
+
+  .chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    padding: 7px 13px;
+    border: 1.5px solid var(--forest);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--forest);
+    cursor: pointer;
+    transition: 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .chip:hover { background: var(--paper-dim); }
+  .chip.active { background: var(--forest); color: var(--paper); }
+
+  .sort-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .sort-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .sort-select {
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--forest);
+    border: 1.5px solid var(--forest);
+    border-radius: 4px;
+    padding: 6px 10px;
+    background: var(--paper);
+    cursor: pointer;
+  }
+
+  /* List */
+  .count-line {
+    margin-top: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .list { margin-top: 12px; display: flex; flex-direction: column; gap: 14px; }
+
+  .card {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 6px;
+    padding: 18px 20px;
+    transition: 0.2s;
+  }
+  .card.flagged { border-color: var(--rust); background: var(--rust-soft); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .shop-name { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 600; color: var(--forest); }
+  .shop-cat { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .badge.verified { background: var(--gold-soft); color: #7a5a17; border: 1px solid var(--gold); }
+  .badge.flag { background: var(--rust); color: #fff; }
+
+  .price-row {
+    margin-top: 12px;
+    font-size: 13px;
+    background: var(--paper-dim);
+    border-radius: 4px;
+    padding: 9px 12px;
+    color: var(--ink);
+  }
+  .card.flagged .price-row { background: #fff; border: 1px dashed var(--rust); }
+  .price-row b { color: var(--forest); }
+  .card.flagged .price-row b { color: var(--rust); }
+
+  .meta-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; font-size: 12px; color: var(--muted);
+  }
+  .stars { color: var(--gold); font-weight: 700; }
+
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .btn {
+    flex: 1;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 10px;
+    border-radius: 4px;
+    border: 1.5px solid var(--forest);
+    background: transparent;
+    color: var(--forest);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { background: var(--forest); color: #fff; }
+  .btn.warn { border-color: var(--rust); color: var(--rust); }
+  .btn.warn:hover { background: var(--rust); color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:disabled:hover { background: transparent; color: var(--forest); }
+
+  .toast-log {
+    margin-top: 26px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    border-top: 1.5px dashed var(--line);
+    padding-top: 14px;
+  }
+  .toast-log .title { text-transform: uppercase; letter-spacing: 0.1em; font-size: 10.5px; color: var(--forest); margin-bottom: 8px; }
+  .log-entry { padding: 3px 0; }
+  .log-entry.warn { color: var(--rust); }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">MG Road &middot; Prototype v1</div>
+      <h1>Shop Guide &amp;<br>Trust Ledger</h1>
+      <div class="tagline">Verified prices, live shopper reports — no badge stays green just because it once was.</div>
+    </div>
+    <div class="status-block">
+      <div>REST POINT #3</div>
+      <div class="pulse-row"><span class="pulse-dot"></span> live trust engine</div>
+    </div>
+  </header>
+
+  <div class="rest-banner">◍&nbsp;&nbsp;You're at a shaded rest point &middot; <b>charging available</b> &middot; scan stays open while you rest</div>
+
+  <div class="controls">
+    <input class="search-box" id="searchInput" type="text" placeholder="Search shops, souvenirs, food, tailoring, electronics...">
+    <div class="chips" id="chipRow"></div>
+    <div class="sort-row">
+      <span class="sort-label">Sort by</span>
+      <select class="sort-select" id="sortSelect">
+        <option value="default">Nearest first</option>
+        <option value="rating">Highest rated</option>
+        <option value="reviews">Most reviewed</option>
+        <option value="trust">Verified first</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="count-line" id="countLine">6 shops nearby</div>
+  <div class="list" id="shopList"></div>
+
+  <div class="toast-log">
+    <div class="title">Live activity feed</div>
+    <div id="logFeed"></div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = ["All", "Souvenirs", "Clothing", "Street food", "Tailoring", "Electronics", "Footwear", "Jewelry", "Books & Stationery", "Cafes"];
+
+let shops = [
+  {
+    id: 1, name: "Karnataka Silk Emporium", cat: "Souvenirs",
+    priceLabel: "Scarves ₹150–250 · Stoles ₹300–500",
+    rating: 4.6, reviews: 212, dist: "80 m",
+    verified: true, mismatchReports: 0, confirmReports: 14
+  },
+  {
+    id: 2, name: "Brigade Curio Corner", cat: "Souvenirs",
+    priceLabel: "Reported range ₹200–900 for similar items",
+    rating: 3.1, reviews: 64, dist: "140 m",
+    verified: false, mismatchReports: 6, confirmReports: 2
+  },
+  {
+    id: 3, name: "MG Chaat & Juice Point", cat: "Street food",
+    priceLabel: "Chaat ₹40–70 · Juice ₹50–90",
+    rating: 4.8, reviews: 389, dist: "30 m",
+    verified: true, mismatchReports: 0, confirmReports: 31
+  },
+  {
+    id: 4, name: "Rex Tailors", cat: "Tailoring",
+    priceLabel: "Shirt stitching ₹350–450 · Alterations ₹100–200",
+    rating: 4.4, reviews: 97, dist: "210 m",
+    verified: true, mismatchReports: 1, confirmReports: 18
+  },
+  {
+    id: 5, name: "Cauvery Handicrafts", cat: "Souvenirs",
+    priceLabel: "Sandalwood items ₹300–1200",
+    rating: 4.0, reviews: 150, dist: "95 m",
+    verified: true, mismatchReports: 2, confirmReports: 22
+  },
+  {
+    id: 6, name: "Trend Vault Streetwear", cat: "Clothing",
+    priceLabel: "T-shirts ₹399–699 · Jackets ₹1199–1899",
+    rating: 3.9, reviews: 58, dist: "170 m",
+    verified: true, mismatchReports: 0, confirmReports: 9
+  },
+  {
+    id: 7, name: "Aish Mobile Zone", cat: "Electronics",
+    priceLabel: "Phone cases ₹149–399 · Chargers ₹199–599",
+    rating: 4.2, reviews: 133, dist: "120 m",
+    verified: true, mismatchReports: 0, confirmReports: 20
+  },
+  {
+    id: 8, name: "Circuit City Accessories", cat: "Electronics",
+    priceLabel: "Reported range ₹150–800 for the same earphones",
+    rating: 2.9, reviews: 41, dist: "260 m",
+    verified: false, mismatchReports: 5, confirmReports: 1
+  },
+  {
+    id: 9, name: "Cobbler's Corner Footwear", cat: "Footwear",
+    priceLabel: "Repairs ₹50–150 · Sandals ₹300–700",
+    rating: 4.5, reviews: 88, dist: "60 m",
+    verified: true, mismatchReports: 0, confirmReports: 16
+  },
+  {
+    id: 10, name: "Bata Junction", cat: "Footwear",
+    priceLabel: "Formal shoes ₹899–1799 · Casuals ₹599–1299",
+    rating: 4.1, reviews: 176, dist: "190 m",
+    verified: true, mismatchReports: 1, confirmReports: 25
+  },
+  {
+    id: 11, name: "Moonstone Jewels", cat: "Jewelry",
+    priceLabel: "Silver earrings ₹250–600 · Anklets ₹400–900",
+    rating: 4.3, reviews: 71, dist: "110 m",
+    verified: true, mismatchReports: 2, confirmReports: 12
+  },
+  {
+    id: 12, name: "Rani Bangle Bazaar", cat: "Jewelry",
+    priceLabel: "Reported range ₹100–500 for the same bangle set",
+    rating: 3.3, reviews: 52, dist: "230 m",
+    verified: false, mismatchReports: 4, confirmReports: 3
+  },
+  {
+    id: 13, name: "Premier Book Stall", cat: "Books & Stationery",
+    priceLabel: "Second-hand novels ₹80–200 · Notebooks ₹30–90",
+    rating: 4.7, reviews: 144, dist: "45 m",
+    verified: true, mismatchReports: 0, confirmReports: 27
+  },
+  {
+    id: 14, name: "Higginbothams", cat: "Books & Stationery",
+    priceLabel: "New releases MRP · Stationery ₹20–150",
+    rating: 4.6, reviews: 302, dist: "150 m",
+    verified: true, mismatchReports: 0, confirmReports: 40
+  },
+  {
+    id: 15, name: "Koshy's Corner Cafe", cat: "Cafes",
+    priceLabel: "Filter coffee ₹60–90 · Snacks ₹80–180",
+    rating: 4.5, reviews: 410, dist: "100 m",
+    verified: true, mismatchReports: 0, confirmReports: 35
+  },
+  {
+    id: 16, name: "Brew & Bites Express", cat: "Cafes",
+    priceLabel: "Reported range ₹90–350 for the same sandwich",
+    rating: 3.0, reviews: 37, dist: "280 m",
+    verified: false, mismatchReports: 3, confirmReports: 4
+  },
+  {
+    id: 17, name: "Deepam Tailoring House", cat: "Tailoring",
+    priceLabel: "Blouse stitching ₹250–400 · Trousers ₹300–450",
+    rating: 4.3, reviews: 66, dist: "200 m",
+    verified: true, mismatchReports: 0, confirmReports: 11
+  },
+  {
+    id: 18, name: "MG Road Denim Hub", cat: "Clothing",
+    priceLabel: "Jeans ₹899–1499 · Shirts ₹599–999",
+    rating: 3.7, reviews: 84, dist: "165 m",
+    verified: true, mismatchReports: 2, confirmReports: 10
+  }
+];
+
+let sortMode = "default";
+
+let activeCategory = "All";
+let searchTerm = "";
+const MISMATCH_THRESHOLD = 3; // live rule discussed with the user
+
+const chipRow = document.getElementById('chipRow');
+const shopList = document.getElementById('shopList');
+const countLine = document.getElementById('countLine');
+const searchInput = document.getElementById('searchInput');
+const logFeed = document.getElementById('logFeed');
+
+function addLog(text, warn) {
+  const div = document.createElement('div');
+  div.className = 'log-entry' + (warn ? ' warn' : '');
+  const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+  div.textContent = `[${time}] ${text}`;
+  logFeed.prepend(div);
+}
+
+function renderChips() {
+  chipRow.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (cat === activeCategory ? ' active' : '');
+    chip.textContent = cat;
+    chip.onclick = () => { activeCategory = cat; renderList(); };
+    chipRow.appendChild(chip);
+  });
+}
+
+function isEffectivelyVerified(shop) {
+  // Live trust rule: verified badge auto-downgrades once mismatch reports hit threshold,
+  // regardless of the original verified flag.
+  return shop.verified && shop.mismatchReports < MISMATCH_THRESHOLD;
+}
+
+function sortShops(list) {
+  const arr = [...list];
+  if (sortMode === "rating") {
+    arr.sort((a, b) => b.rating - a.rating);
+  } else if (sortMode === "reviews") {
+    arr.sort((a, b) => b.reviews - a.reviews);
+  } else if (sortMode === "trust") {
+    arr.sort((a, b) => (isEffectivelyVerified(b) ? 1 : 0) - (isEffectivelyVerified(a) ? 1 : 0));
+  } else {
+    arr.sort((a, b) => parseInt(a.dist) - parseInt(b.dist));
+  }
+  return arr;
+}
+
+function renderList() {
+  const term = searchTerm.trim().toLowerCase();
+  let filtered = shops.filter(s => {
+    const matchesCat = activeCategory === "All" || s.cat === activeCategory;
+    const matchesTerm = !term || s.name.toLowerCase().includes(term) || s.cat.toLowerCase().includes(term);
+    return matchesCat && matchesTerm;
+  });
+  filtered = sortShops(filtered);
+
+  countLine.textContent = `${filtered.length} shop${filtered.length !== 1 ? 's' : ''} nearby`;
+  shopList.innerHTML = '';
+
+  if (filtered.length === 0) {
+    shopList.innerHTML = '<div class="empty-state">No shops match that search. Try a different name or category.</div>';
+    return;
+  }
+
+  filtered.forEach(shop => {
+    const flagged = !isEffectivelyVerified(shop);
+    const card = document.createElement('div');
+    card.className = 'card' + (flagged ? ' flagged' : '');
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="shop-name">${shop.name}</div>
+          <div class="shop-cat">${shop.cat}</div>
+        </div>
+        ${flagged
+          ? `<div class="badge flag">⚠ ${shop.mismatchReports} price reports</div>`
+          : `<div class="badge verified">✓ Verified</div>`}
+      </div>
+      <div class="price-row">${shop.priceLabel}</div>
+      <div class="meta-row">
+        <div><span class="stars">★ ${shop.rating}</span> &nbsp;(${shop.reviews} reviews)</div>
+        <div>${shop.dist} away</div>
+      </div>
+      <div class="actions">
+        <button class="btn" data-action="confirm" data-id="${shop.id}">Confirm price was accurate</button>
+        <button class="btn warn" data-action="mismatch" data-id="${shop.id}">Report price mismatch</button>
+      </div>
+    `;
+    shopList.appendChild(card);
+  });
+
+  // wire buttons
+  shopList.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.onclick = () => {
+      const id = parseInt(btn.dataset.id);
+      const shop = shops.find(s => s.id === id);
+      if (!shop) return;
+      const wasVerified = isEffectivelyVerified(shop);
+
+      if (btn.dataset.action === 'confirm') {
+        shop.confirmReports += 1;
+        addLog(`${shop.name}: shopper confirmed listed price was accurate.`);
+      } else {
+        shop.mismatchReports += 1;
+        addLog(`${shop.name}: shopper reported a price mismatch (${shop.mismatchReports} total).`, true);
+        if (wasVerified && !isEffectivelyVerified(shop)) {
+          addLog(`⚠ ${shop.name} auto-downgraded — mismatch threshold (${MISMATCH_THRESHOLD}) reached. Badge removed live.`, true);
+        }
+      }
+      renderList();
+    };
+  });
+}
+
+searchInput.addEventListener('input', (e) => {
+  searchTerm = e.target.value;
+  renderList();
+});
+
+document.getElementById('sortSelect').addEventListener('change', (e) => {
+  sortMode = e.target.value;
+  addLog(`Sort changed to: ${e.target.options[e.target.selectedIndex].text}`);
+  renderList();
+});
+
+renderChips();
+renderList();
+addLog('Trust engine initialized. Watching for live price reports.');
+</script>
+</body>
+</html>
